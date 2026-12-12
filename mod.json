@@ -8,26 +8,32 @@
     },
     "id": "frozensoul.deerg-list",
     "name": "Deerg List Sync",
-    "version": "v1.0.0",
+    "version": "v1.1.0",
     "developer": "FrozenSoul",
-    "description": "Синхронизация прохождений с челлендж-листом Deerg в Discord",
+    "description": "In-game sync and admin panel for the Deerg List Discord bot",
     "settings": {
         "api-url": {
             "type": "string",
-            "name": "URL сервера бота",
-            "description": "Адрес твоего FastAPI/Discord бота",
+            "name": "Bot Server URL",
+            "description": "Address of your FastAPI/Discord bot server",
             "default": "http://127.0.0.1:8000"
         },
         "api-key": {
             "type": "string",
-            "name": "Твой API-ключ (!reg)",
-            "description": "Секретный ключ, который прислал бот Deerg в Discord",
+            "name": "Player API Key (!reg)",
+            "description": "Secret player key sent by the Deerg bot in Discord",
+            "default": ""
+        },
+        "admin-secret": {
+            "type": "string",
+            "name": "Admin Password (Admins Only)",
+            "description": "Unlocks the in-game level placement and rating button",
             "default": ""
         },
         "auto-submit": {
             "type": "bool",
-            "name": "Автоотправка 100%",
-            "description": "Автоматически отправлять прохождение в Discord при завершении уровня",
+            "name": "Auto-Submit 100%",
+            "description": "Automatically submit level completions to Discord upon reaching 100%",
             "default": true
         }
     }
