@@ -5,6 +5,15 @@
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
 #include <matjson.hpp>
+#include <Geode/modify/CCLabelBMFont.hpp>
+
+class $modify(SlantedTextHook, CCLabelBMFont) {
+    bool initWithString(const char* str, const char* fntFile, float width, CCTextAlignment alignment, CCPoint imageOffset) {
+        if (!CCLabelBMFont::initWithString(str, fntFile, width, alignment, imageOffset)) return false;
+        this->setSkewX(14.f);
+        return true;
+    }
+};
 
 using namespace geode::prelude;
 
