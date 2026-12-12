@@ -3,6 +3,7 @@
 #include <Geode/modify/LevelInfoLayer.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/utils/web.hpp>
+#include <Geode/utils/async.hpp>
 #include <matjson.hpp>
 
 using namespace geode::prelude;
@@ -20,16 +21,15 @@ void parseLevelsJson(matjson::Value const& obj) {
 
 $execute {
     auto url = Mod::get()->getSettingValue<std::string>("api-url") + "/api/list";
-    web::WebRequest req;
-    req.get(url).listen([](web::WebResponse* res) {
-        if (res->ok()) {
-            auto j = res->json();
+    async::spawn(web::WebRequest().get(url), [](web::WebResponse res) {
+        if (res.ok()) {
+            auto j = res.json();
             if (j.isOk()) parseLevelsJson(j.unwrap());
         }
     });
 }
 
-class DeergAdminPopup : public geode::Popup<GJGameLevel*> {
+class DeergAdminPopup : public geode::Popup {
 protected:
     GJGameLevel* m_level = nullptr;
     int m_rank = 1;
@@ -56,9 +56,11 @@ protected:
         return btn;
     }
 
-    bool setup(GJGameLevel* level) override {
+    bool init(GJGameLevel* level) {
+        if (!Popup::init(340.f, 220.f)) return false;
         m_level = level;
         this->setTitle("Deerg List - Admin Panel");
+
         std::string idStr = std::to_string(level->m_levelID.value());
         m_rank = g_listLevels.contains(idStr) ? g_listLevels[idStr] : static_cast<int>(g_listLevels.size()) + 1;
 
@@ -119,12 +121,12 @@ protected:
             {"creator_points", m_cp}
         });
 
-        web::WebRequest req;
+        auto req = web::WebRequest();
         req.header("X-Admin-Secret", secret);
         req.bodyJSON(body);
-        req.post(url).listen([](web::WebResponse* res) {
-            if (res->ok()) {
-                auto j = res->json();
+        async::spawn(req.post(url), [](web::WebResponse res) {
+            if (res.ok()) {
+                auto j = res.json();
                 if (j.isOk() && j.unwrap().contains("levels")) parseLevelsJson(j.unwrap()["levels"]);
                 Notification::create("Level added to Deerg List!", NotificationIcon::Success)->show();
             } else {
@@ -137,8 +139,11 @@ protected:
 public:
     static DeergAdminPopup* create(GJGameLevel* level) {
         auto ret = new DeergAdminPopup();
-        if (ret && ret->initAnchored(340.f, 220.f, level)) { ret->autorelease(); return ret; }
-        CC_SAFE_DELETE(ret);
+        if (ret && ret->init(level)) {
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
         return nullptr;
     }
 };
@@ -165,7 +170,9 @@ class $modify(ListLevelInfoLayer, LevelInfoLayer) {
         }
         return true;
     }
-    void onOpenAdmin(CCObject*) { DeergAdminPopup::create(m_level)->show(); }
+    void onOpenAdmin(CCObject*) {
+        if (auto popup = DeergAdminPopup::create(m_level)) popup->show();
+    }
 };
 
 class $modify(ListPlayLayer, PlayLayer) {
@@ -183,11 +190,11 @@ class $modify(ListPlayLayer, PlayLayer) {
         auto url = Mod::get()->getSettingValue<std::string>("api-url") + "/api/submit";
         matjson::Value body = matjson::makeObject({{"level_id", idStr}, {"percent", 100}, {"attempts", m_attempts}});
 
-        web::WebRequest req;
+        auto req = web::WebRequest();
         req.header("X-API-Key", apiKey);
         req.bodyJSON(body);
-        req.post(url).listen([](web::WebResponse* res) {
-            if (res->ok()) Notification::create("Record submitted to Deerg List!", NotificationIcon::Success)->show();
+        async::spawn(req.post(url), [](web::WebResponse res) {
+            if (res.ok()) Notification::create("Record submitted to Deerg List!", NotificationIcon::Success)->show();
             else Notification::create("Failed to submit record to Deerg List!", NotificationIcon::Error)->show();
         });
     }
