@@ -12,9 +12,9 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           target: Win64
-          project-path: "geode mod"
+          working-directory: "geode-mod"
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AbuseGMD-List-Mod
+          name: Deerg-List-Mod
           path: ${{ steps.build.outputs.build-output }}
