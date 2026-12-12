@@ -7,14 +7,6 @@
 #include <Geode/utils/async.hpp>
 #include <matjson.hpp>
 
-class $modify(SlantedTextHook, CCLabelBMFont) {
-    bool initWithString(const char* str, const char* fntFile, float width, cocos2d::CCTextAlignment alignment, cocos2d::CCPoint imageOffset) {
-        if (!CCLabelBMFont::initWithString(str, fntFile, width, alignment, imageOffset)) return false;
-        this->setSkewX(14.f);
-        return true;
-    }
-};
-
 using namespace geode::prelude;
 
 static std::unordered_map<std::string, int> g_listLevels;
@@ -205,6 +197,14 @@ class $modify(ListPlayLayer, PlayLayer) {
         async::spawn(req.post(url), [](web::WebResponse res) {
             if (res.ok()) Notification::create("Record submitted to Deerg List!", NotificationIcon::Success)->show();
             else Notification::create("Failed to submit record to Deerg List!", NotificationIcon::Error)->show();
+            class $modify(SlantedTextHook, cocos2d::CCLabelBMFont) {
+    bool initWithString(const char* str, const char* fntFile, float width, cocos2d::CCTextAlignment alignment, cocos2d::CCPoint imageOffset) {
+        if (!cocos2d::CCLabelBMFont::initWithString(str, fntFile, width, alignment, imageOffset)) return false;
+        this->setSkewX(14.f);
+        return true;
+    }
+};
+
         });
     }
 };
