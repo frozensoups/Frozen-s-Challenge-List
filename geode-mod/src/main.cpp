@@ -1,3 +1,4 @@
+#include <Geode/modify/CCLabelBMFont.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
@@ -5,10 +6,9 @@
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
 #include <matjson.hpp>
-#include <Geode/modify/CCLabelBMFont.hpp>
 
 class $modify(SlantedTextHook, CCLabelBMFont) {
-    bool initWithString(const char* str, const char* fntFile, float width, CCTextAlignment alignment, CCPoint imageOffset) {
+    bool initWithString(const char* str, const char* fntFile, float width, cocos2d::CCTextAlignment alignment, cocos2d::CCPoint imageOffset) {
         if (!CCLabelBMFont::initWithString(str, fntFile, width, alignment, imageOffset)) return false;
         this->setSkewX(14.f);
         return true;
